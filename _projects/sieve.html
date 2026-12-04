@@ -310,14 +310,40 @@ tags:
                     An invariant scalar bottleneck carries shape information; the spherical mask supplies a geometric reference for reconstruction.
                   </figcaption>
                 </figure>
-                <p><strong>Keep scalars, discard vectors:</strong> the encoder must compress geometry into invariant per-point embeddings.</p>
                 <p>
-                  <strong>Preserve a geometric reference:</strong> spherical projection hides shape details while retaining pose, allowing the
-                  equivariant decoder to reconstruct the original points.
+                  SIEVE (Scalar Invariant Extraction Via Equivariance) learns a geometric descriptor for every input point through self-supervised
+                  reconstruction. Its encoder and decoder are SE(3)-equivariant: their scalar features are invariant to global rotation and
+                  translation, while their geometric outputs transform with the input.
                 </p>
+                <ol>
+                  <li>
+                    <strong>Encode geometry through an invariant bottleneck.</strong> The encoder receives point coordinates and independent Gaussian
+                    noise as scalar input, and produces per-point scalar and vector features. We retain only the scalar embeddings and discard the
+                    vector outputs. This blocks the direct vector route to the decoder, encouraging the scalar embeddings to capture the shape
+                    information needed for reconstruction.
+                  </li>
+                  <li>
+                    <strong>Preserve a geometric reference with spherical masking.</strong> Each point is projected onto a unit sphere centered at the
+                    point cloud’s mean. This removes its distance from the center while retaining its direction relative to that center. The projected
+                    coordinates rotate and translate consistently with the original cloud, supplying the decoder with a geometric reference that a
+                    constant mask would erase.
+                  </li>
+                  <li>
+                    <strong>Reconstruct point by point.</strong> The equivariant decoder combines the invariant scalar embeddings with the spherically
+                    masked coordinates to predict the original position of each point. A pointwise L1 loss preserves correspondence with the input,
+                    rather than merely matching an unordered output shape.
+                  </li>
+                  <li>
+                    <strong>Learn features beyond a radius-only shortcut.</strong> With a clean spherical projection, the encoder could simply store
+                    each point’s radius. We perturb the projected coordinates with Gaussian noise and mask 70% of the nearest neighbors in decoder
+                    self-attention to make reconstruction harder and encourage richer geometric features. This coordinate noise is separate from the
+                    encoder’s scalar-input noise.
+                  </li>
+                </ol>
                 <p>
-                  Training uses a pointwise L1 reconstruction loss. The retained scalar embeddings become the pointwise representation used by
-                  downstream models.
+                  Our implementation uses a Geometric Algebra Transformer (GATr) backbone, although the framework is designed around SE(3)-equivariant
+                  encoders and decoders more generally. After pre-training, we freeze the encoder and concatenate its invariant per-point embeddings
+                  with coordinates as input to downstream models, without fine-tuning SIEVE.
                 </p>
               </div>
             </div>
@@ -582,14 +608,10 @@ tags:
             </button>
           </div>
           <pre id="bibtex-code"><code>@inproceedings{lee2026sieve,
-  title={SIEVE: Overcoming Topological Obstruction in Equivariant Self-Supervised Learning},
   author={Lee, Jongann and Park, Sun Woo and Choi, Yun Young},
-  booktitle={Advances in Neural Information Processing Systems},
+  booktitle={NeurIPS},
   year={2026},
-  eprint={2610.21087},
-  archivePrefix={arXiv},
-  primaryClass={cs.LG},
-  url={https://arxiv.org/abs/2610.21087}
+  title={SIEVE: Overcoming Topological Obstruction in Equivariant Self-Supervised Learning}
 }</code></pre>
         </div>
       </section>
