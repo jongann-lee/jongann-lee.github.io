@@ -311,9 +311,10 @@ tags:
                   </figcaption>
                 </figure>
                 <p>
-                  SIEVE (Scalar Invariant Extraction Via Equivariance) learns a geometric descriptor for every input point through self-supervised
-                  reconstruction. Its encoder and decoder are SE(3)-equivariant: their scalar features are invariant to global rotation and
-                  translation, while their geometric outputs transform with the input.
+                  SIEVE (Scalar Invariant Extraction Via Equivariance) is a masked autoencoder that uses an equivariant bottleneck. 
+                  The input point cloud (vector) is forced to encode information as a scalar (embedding), which is then used by the decoder to 
+                  reconstruct the original point cloud (vector). Since the decoder cannot use only the scalar to reconstruct, a masked version of the
+                  input point cloud is given as the vector input.
                 </p>
                 <ol>
                   <li>
@@ -334,7 +335,7 @@ tags:
                     rather than merely matching an unordered output shape.
                   </li>
                   <li>
-                    <strong>Learn features beyond a radius-only shortcut.</strong> With a clean spherical projection, the encoder could simply store
+                    <strong>But is the embedding not just a radius?</strong> With a clean spherical projection, the encoder could simply store
                     each point’s radius. We perturb the projected coordinates with Gaussian noise and mask 70% of the nearest neighbors in decoder
                     self-attention to make reconstruction harder and encourage richer geometric features. This coordinate noise is separate from the
                     encoder’s scalar-input noise.
@@ -609,7 +610,7 @@ tags:
           </div>
           <pre id="bibtex-code"><code>@inproceedings{lee2026sieve,
   author={Lee, Jongann and Park, Sun Woo and Choi, Yun Young},
-  booktitle={NeurIPS},
+  booktitle={Advances in Neural Information Processing Systems (NeurIPS)},
   year={2026},
   title={SIEVE: Overcoming Topological Obstruction in Equivariant Self-Supervised Learning}
 }</code></pre>
