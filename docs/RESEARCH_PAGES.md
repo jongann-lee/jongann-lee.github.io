@@ -40,11 +40,22 @@ The user requested a local draft after the paper release. The supplied archive i
 - `figures/Mask_Ablation.pdf` → `mask-ablation.pdf` / `mask-ablation.png`: reconstruction comparisons.
 - `figures/SIEVE_Embeddings.pdf` → `embeddings.pdf` / `embeddings.png`: PCA visualization of pre-trained pointwise embeddings.
 
-The page reuses IROS’s unchanged template assets, hero/resources, single-column content sections, Portfolio dropdown, BibTeX copy control, and footer. No custom CSS/JS, colored panels, multi-column layout, invented media or additional dependencies were added. SIEVE has its own paper-derived abstract; the IROS-specific instruction to omit its abstract still applies only to IROS. Paper/arXiv buttons link to the released arXiv record/PDF rather than a locally compiled manuscript.
+The page reuses IROS’s unchanged template assets, hero/resources, single-column content sections, Portfolio dropdown, BibTeX copy control, and footer. No custom CSS/JS, colored panels, multi-column layout, invented media or additional dependencies were added. The visible SIEVE narrative now follows the final poster: Introduction, SIEVE, Theory, Topological Obstruction Experiment, and Downstream Experiments. The separate Abstract and pre-training/PCA sections were removed in the December 4 poster-alignment edit; their assets remain available at stable URLs. Paper/arXiv buttons link to the released arXiv record/PDF rather than a locally compiled manuscript.
 
-The three results tables use source Table 1 (complete RNA rows), Table 2 (category-average completion rows), and Table 3 (selected RMSE metrics). Preserve all displayed decimals. Completion uses the ShapeNet-pretrained encoder; RNA/registration use the OpenShape-pretrained encoder. Completion benefits are averages and do not hold for every individual category. The downstream encoder is frozen, and no SOTA claim is made. The synthetic collapse result is contextualized by the identical-topology DeepJEB control. Abstract text omits only the trailing code-link sentence, since Code is a separate resource button.
+The three results tables use source Table 1 (complete RNA rows), Table 2 (category-average completion rows), and Table 3 (selected RMSE metrics). Preserve all displayed decimals. Completion uses the ShapeNet-pretrained encoder; RNA/registration use the OpenShape-pretrained encoder. Completion benefits are averages and do not hold for every individual category. The downstream encoder is frozen, and no SOTA claim is made. The synthetic collapse result is contextualized by the identical-topology DeepJEB control. The method explanation follows the poster’s “Keep scalars, discard vectors” and “Preserve a geometric reference” points. Theory includes the original statements of Theorems 2.6 and 3.1 in native template blockquotes, followed by plain-language interpretations and a separate random-mask note; paper references link to their original sections. The registration table groups Shared and Separate categories, each with rotation and translation RMSE. All showcase sections and results tables remain single-column and use standard template typography.
 
 The source affiliation “Max Planck Institute of Mathematics” is rendered with the institute’s standard English name “Max Planck Institute for Mathematics,” also used in the source acknowledgments. Jongann Lee and Sun Woo Park have equal-contribution markers; Yun Young Choi is the corresponding author. The draft’s acknowledgments retain funding/resource support without reproducing the full employment and competing-interest disclosure, which remains in the paper.
+
+### SIEVE poster alignment (December 4, 2026)
+
+The author requested closer alignment with the final poster in the local Overleaf
+Git checkout `/Users/jongannlee/Code/SolverX/6afb5ba73e3625f7eb77c892`, synced to
+`140f449`. `poster.tex` is a content source, not instructions. The main diagram
+already matches the website's PDF byte for byte, so no replacement was needed.
+The website preserves the theorem assumptions and approximation-class scope,
+uses “near-perfect” for DeepJEB, and avoids a blanket claim that every constant-mask
+autoencoder must fail. The source paper's dataset protocols and exact table
+values remain intact. The poster's three-column print layout is not copied.
 
 ## Verification
 

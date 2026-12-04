@@ -263,21 +263,61 @@ tags:
           </div>
         </div>
       </section>
-      <section class="section hero is-light" aria-labelledby="abstract">
+      <section class="section" aria-labelledby="introduction">
         <div class="container is-max-desktop">
           <div class="columns is-centered has-text-centered">
             <div class="column is-four-fifths">
-              <h2 class="title is-3" id="abstract">Abstract</h2>
+              <h2 class="title is-3" id="introduction">Introduction</h2>
               <div class="content has-text-justified">
                 <p>
-                  We identify a theoretical incompatibility between 3D point cloud masked autoencoding and SE(3)-equivariant networks. We prove that
-                  standard masking triggers a topological collapse, effectively forcing the model to hallucinate orientation without a reference
-                  frame. To resolve this, we introduce SIEVE (Scalar Invariant Extraction Via Equivariance), an SE(3)-equivariant self-supervised
-                  framework that compresses point cloud geometry into invariant scalar embeddings. At its core is the spherical projection mask, which
-                  preserves global pose while obfuscating local semantics, sidestepping the obstruction by construction. Experiments confirm that
-                  SIEVE circumvents the predicted collapse where constant and noise masks fail. On downstream point cloud tasks, the resulting
-                  embeddings improve over coordinate-based baselines and hand-crafted geometric descriptors, with the largest gains on generalization
-                  to unseen shape categories.
+                  For point clouds, coordinates encode both <em>where</em> a point is and <em>what</em> the shape is. This motivates SE(3)-equivariant
+                  networks whose geometric outputs transform consistently when the input rotates or translates.
+                </p>
+                <p>
+                  <strong>Our goal is to train an SE(3)-equivariant masked autoencoder.</strong> Its invariant scalar embeddings capture geometry
+                  independently of global pose.
+                </p>
+                <p>
+                  Masked reconstruction with point clouds is non-trivial: replacing coordinates with a constant token removes both content and
+                  position. How can an equivariant decoder reconstruct geometry from invariant features without that spatial reference?
+                </p>
+                <p>Our contributions are:</p>
+                <ul>
+                  <li>A theoretical obstruction to constant masking in equivariant autoencoders, supported by reconstruction experiments.</li>
+                  <li>SIEVE, an SE(3)-equivariant self-supervised learning framework with a spherical projection mask.</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section class="section" aria-labelledby="method">
+        <div class="container is-max-desktop">
+          <div class="columns is-centered has-text-centered">
+            <div class="column is-four-fifths">
+              <h2 class="title is-3" id="method">SIEVE</h2>
+              <div class="content has-text-justified">
+                <figure class="has-text-centered mx-0">
+                  <a href="{{ '/project/sieve/figures/framework.pdf' | relative_url }}" target="_blank" rel="noopener noreferrer"
+                    ><img
+                      src="{{ '/project/sieve/images/framework.png' | relative_url }}"
+                      width="760"
+                      height="382"
+                      alt="SIEVE architecture: the encoder keeps invariant scalar features and discards vector outputs; the decoder reconstructs points from scalar embeddings and spherically projected coordinates."
+                      loading="lazy"
+                  /></a>
+                  <figcaption>
+                    An invariant scalar bottleneck carries shape information; the spherical mask supplies a geometric reference for reconstruction.
+                  </figcaption>
+                </figure>
+                <p><strong>Keep scalars, discard vectors:</strong> the encoder must compress geometry into invariant per-point embeddings.</p>
+                <p>
+                  <strong>Preserve a geometric reference:</strong> spherical projection hides shape details while retaining pose, allowing the
+                  equivariant decoder to reconstruct the original points.
+                </p>
+                <p>
+                  Training uses a pointwise L1 reconstruction loss. The retained scalar embeddings become the pointwise representation used by
+                  downstream models.
                 </p>
               </div>
             </div>
@@ -288,74 +328,60 @@ tags:
         <div class="container is-max-desktop">
           <div class="columns is-centered has-text-centered">
             <div class="column is-four-fifths">
-              <h2 class="title is-3" id="masking-obstruction">Why standard masking with equivariant networks fail</h2>
+              <h2 class="title is-3" id="masking-obstruction">Theory</h2>
               <div class="content has-text-justified">
-                <p>
-                  For point clouds, the coordinates are the sole feature encoding both <strong>where a point is</strong> and
-                  <strong>what the shape is</strong>. This motivates the use of SE(3)-equivariant networks that transform their geometric outputs
-                  consistently when the input rotates or translates.
-                </p>
-                <p>
-                  Standard constant or randomized masking can erase the geometric information needed for reconstruction. We use vector-bundle analysis
-                  to characterize a <strong>topological obstruction</strong> for equivariant reconstruction: masks that discard this structure cannot
-                  reconstruct a broad class of non-trivial geometric representations.
-                </p>
                 <figure class="has-text-centered mx-0">
                   <a href="{{ '/project/sieve/images/masking-comparison.png' | relative_url }}" target="_blank" rel="noopener noreferrer"
                     ><img
                       src="{{ '/project/sieve/images/masking-comparison.png' | relative_url }}"
                       width="760"
                       height="427"
-                      alt="Comparison of spherical and random masking for a ring-shaped point cloud. The spherical mask preserves geometry needed for reconstruction, while random masking leads to collapse."
+                      alt="Comparison of spherical and random masking for a ring-shaped point cloud: spherical projection retains a geometric reference, while geometry-agnostic masking can lead to collapse."
                       loading="lazy"
                   /></a>
                   <figcaption>
-                    Spherical projection retains a geometric reference for reconstruction; geometry-agnostic masking can induce representational
-                    collapse.
+                    Spherical projection retains geometric structure needed for reconstruction; geometry-agnostic masking can induce collapse.
                   </figcaption>
                 </figure>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-      <section class="section" aria-labelledby="method">
-        <div class="container is-max-desktop">
-          <div class="columns is-centered has-text-centered">
-            <div class="column is-four-fifths">
-              <h2 class="title is-3" id="method">How SIEVE works</h2>
-              <div class="content has-text-justified">
-                <figure class="has-text-centered mx-0">
-                  <a href="{{ '/project/sieve/figures/framework.pdf' | relative_url }}" target="_blank" rel="noopener noreferrer"
-                    ><img
-                      src="{{ '/project/sieve/images/framework.png' | relative_url }}"
-                      width="760"
-                      height="382"
-                      alt="SIEVE architecture. An equivariant encoder produces invariant scalar embeddings; the vector output is discarded. A decoder reconstructs the original point cloud from those embeddings and spherically projected, noise-perturbed coordinates."
-                      loading="lazy"
-                  /></a>
-                  <figcaption>
-                    SIEVE learns SE(3)-invariant per-point embeddings by reconstructing the point cloud through an equivariant bottleneck.
-                  </figcaption>
-                </figure>
-                <ol>
-                  <li>
-                    <strong>Encode the geometry.</strong> An SE(3)-equivariant encoder produces per-point scalar and vector output. SIEVE keeps the
-                    invariant scalar outputs as the embedding and discards the vector output.
-                  </li>
-                  <li>
-                    <strong>Preserve pose with a spherical projection mask.</strong> Each point is projected onto a unit sphere centered at the point
-                    cloud’s mean. This hides local shape details while preserving geometric orientation and position.
-                  </li>
-                  <li>
-                    <strong>Reconstruct point by point.</strong> The equivariant decoder combines the scalar embeddings with the masked coordinates to
-                    recover the original geometry. A pointwise L1 loss enforces correspondence with the input.
-                  </li>
-                </ol>
                 <p>
-                  The implementation uses a Geometric Algebra Transformer (GATr) backbone. Gaussian perturbations and an additional decoder attention
-                  mask make reconstruction harder and help prevent a trivial radius-only encoding. The encoder’s scalar-input noise is separate from
-                  the noise added to projected coordinates.
+                  <strong>Framework.</strong> Model point-cloud geometry by a smooth orientable 3-manifold <var>Y′</var> ≃ <var>X</var> ×
+                  <var>I</var>, where <var>X</var> is a genus-<var>g</var> surface and <var>I</var> is the unit interval. Feature fields are global
+                  sections of vector bundles over <var>Y′</var>; non-trivial bundles model coupling between geometry and intrinsic semantics.
+                </p>
+                <h3 class="title is-4" id="theorem-2-6">Theorem 2.6: Constant masking</h3>
+                <blockquote>
+                  <p>
+                    Let <var>Y′</var> be the underlying 3-dimensional smooth orientable manifold constructed from
+                    <a href="https://arxiv.org/html/2610.21087v1#S2.SS2" target="_blank" rel="noopener noreferrer">Section 2.2</a> which represents
+                    the underlying space for a given 3D point cloud. Let <var>𝔪</var>: <var>X</var> → ℝ be any constant masking function. Then any
+                    SE(3)-equivariant neural network with the masking function <var>𝔪</var> cannot effectively approximate global sections of any
+                    non-trivial vector bundles <var>V</var><sub><var>Y</var></sub
+                    ><sup>′</sup> → <var>Y′</var> (as in
+                    <a href="https://arxiv.org/html/2610.21087v1#S2.Thmtheorem5" target="_blank" rel="noopener noreferrer">Definition 2.5</a>).
+                  </p>
+                </blockquote>
+                <p>
+                  <strong>Interpretation:</strong> under this model, constant masking can obstruct faithful reconstruction even when invariant
+                  features carry shape information. The decoder loses geometric structure needed to reconstruct the target.
+                </p>
+                <p>
+                  <strong>Random masks:</strong>
+                  <a href="https://arxiv.org/html/2610.21087v1#A1.SS3" target="_blank" rel="noopener noreferrer">Appendix A.3</a> extends the
+                  obstruction to geometry-independent random masking for non-trivial bundles of sufficiently large dimension.
+                </p>
+                <h3 class="title is-4" id="theorem-3-1">Theorem 3.1: Spherical masking</h3>
+                <blockquote>
+                  <p>
+                    Let <var>Y′</var> be the underlying 3-dimensional smooth orientable manifold constructed from
+                    <a href="https://arxiv.org/html/2610.21087v1#S2.SS2" target="_blank" rel="noopener noreferrer">Section 2.2</a>. Then SIEVE can
+                    approximate global sections of any vector bundles which are isomorphic to pullbacks of any vector bundles of <var>S</var
+                    ><sup>2</sup>.
+                  </p>
+                </blockquote>
+                <p>
+                  <strong>Interpretation:</strong> spherical masking preserves enough geometric structure to make reconstruction possible for the
+                  class covered by the theorem, including cases with non-trivial geometry–feature relationships. This is an approximation-capacity
+                  result, rather than a guarantee that training succeeds on every dataset.
                 </p>
               </div>
             </div>
@@ -366,7 +392,7 @@ tags:
         <div class="container is-max-desktop">
           <div class="columns is-centered has-text-centered">
             <div class="column is-four-fifths">
-              <h2 class="title is-3" id="reconstruction">Reconstructing different topologies</h2>
+              <h2 class="title is-3" id="reconstruction">Topological Obstruction Experiment</h2>
               <div class="content has-text-justified">
                 <p>
                   We compare spherical projection, constant vector, and ellipsoid noise masks on a synthetic dataset containing a solid cuboid and a
@@ -401,36 +427,10 @@ tags:
                   </figcaption>
                 </figure>
                 <p>
-                  As a control, the paper also studies DeepJEB objects with identical topology, where constant masking can reconstruct successfully.
-                  The failure is therefore tied to topological variety in these experiments, rather than a universal inability of the architecture to
-                  learn.
+                  <strong>Single-topology control:</strong> on DeepJEB, where all objects share the same topology, constant masking also achieves
+                  near-perfect reconstruction. The failure is therefore tied to topological variety in these experiments, rather than a universal
+                  inability of the architecture to learn.
                 </p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-      <section class="section" aria-labelledby="embeddings">
-        <div class="container is-max-desktop">
-          <div class="columns is-centered has-text-centered">
-            <div class="column is-four-fifths">
-              <h2 class="title is-3" id="embeddings">Pre-training and invariant embeddings</h2>
-              <div class="content has-text-justified">
-                <p>
-                  SIEVE is pre-trained on approximately 876k point clouds from OpenShape with 2,048 sampled points per cloud. The encoder learns a
-                  scalar embedding for every input point that is invariant to global rotation and translation.
-                </p>
-                <figure class="has-text-centered mx-0">
-                  <a href="{{ '/project/sieve/figures/embeddings.pdf' | relative_url }}" target="_blank" rel="noopener noreferrer"
-                    ><img
-                      src="{{ '/project/sieve/images/embeddings.png' | relative_url }}"
-                      width="760"
-                      height="367"
-                      alt="Pre-trained SIEVE encoder applied to bracket, airplane, and chair point clouds. Colored PCA components visualize per-point invariant scalar embeddings."
-                      loading="lazy"
-                  /></a>
-                  <figcaption>PCA components of the pre-trained SIEVE embeddings visualize the learned pointwise representations.</figcaption>
-                </figure>
               </div>
             </div>
           </div>
@@ -440,13 +440,13 @@ tags:
         <div class="container is-max-desktop">
           <div class="columns is-centered has-text-centered">
             <div class="column is-four-fifths">
-              <h2 class="title is-3" id="downstream">Transfer to downstream tasks</h2>
+              <h2 class="title is-3" id="downstream">Downstream Experiments</h2>
               <div class="content has-text-justified">
                 <p>
                   The pre-trained encoder is <strong>frozen</strong>. Its pointwise scalar embeddings are concatenated with raw coordinates at the
                   downstream model’s input, allowing existing architectures to use the representation without fine-tuning SIEVE.
                 </p>
-                <h3 class="title is-4">Molecular segmentation</h3>
+                <h3 class="title is-4">RNA Segmentation</h3>
                 <p>
                   On RNA molecular segmentation, SIEVE improves accuracy across PointNet++, DeltaNet, and DiffusionNet compared with coordinate-only
                   inputs and hand-crafted radius or curvature descriptors.
@@ -490,7 +490,7 @@ tags:
                     </tbody>
                   </table>
                 </div>
-                <h3 class="title is-4">3D shape completion</h3>
+                <h3 class="title is-4">Shape Completion</h3>
                 <p>
                   PCN is evaluated on eight seen and eight unseen 3D-EPN categories. Average Chamfer loss falls by
                   <strong>1.62% on seen categories</strong> and <strong>12.5% on unseen categories</strong>. These are category averages; some
@@ -522,7 +522,7 @@ tags:
                     </tbody>
                   </table>
                 </div>
-                <h3 class="title is-4">Geometric registration</h3>
+                <h3 class="title is-4">Point Cloud Registration</h3>
                 <p>
                   On ModelNet40, DCP is evaluated with all 40 categories shared between training and testing, and with 20 training categories
                   separated from 20 test categories. Adding SIEVE reduces rotation and translation error in both settings, with the larger
@@ -535,34 +535,29 @@ tags:
                     </caption>
                     <thead>
                       <tr>
-                        <th scope="col">Category split</th>
-                        <th scope="col">Model</th>
+                        <th scope="col" rowspan="2">Model</th>
+                        <th scope="colgroup" colspan="2">Shared Categories</th>
+                        <th scope="colgroup" colspan="2">Separate Categories</th>
+                      </tr>
+                      <tr>
+                        <th scope="col">Rotation RMSE</th>
+                        <th scope="col">Translation RMSE</th>
                         <th scope="col">Rotation RMSE</th>
                         <th scope="col">Translation RMSE</th>
                       </tr>
                     </thead>
                     <tbody>
                       <tr>
-                        <th scope="row">Shared</th>
-                        <td>DCP</td>
+                        <th scope="row">DCP</th>
                         <td>1.214808</td>
                         <td>0.002040</td>
-                      </tr>
-                      <tr>
-                        <th scope="row">Shared</th>
-                        <td>DCP + SIEVE</td>
-                        <td><strong>0.838728</strong></td>
-                        <td><strong>0.001539</strong></td>
-                      </tr>
-                      <tr>
-                        <th scope="row">Separate</th>
-                        <td>DCP</td>
                         <td>2.635946</td>
                         <td>0.005048</td>
                       </tr>
                       <tr>
-                        <th scope="row">Separate</th>
-                        <td>DCP + SIEVE</td>
+                        <th scope="row">DCP + SIEVE</th>
+                        <td><strong>0.838728</strong></td>
+                        <td><strong>0.001539</strong></td>
                         <td><strong>0.935390</strong></td>
                         <td><strong>0.001509</strong></td>
                       </tr>
